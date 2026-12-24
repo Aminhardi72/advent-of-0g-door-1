@@ -1,4 +1,4 @@
-import { appendFileSync, mkdirSync } from "node:fs";
+import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 
 const AGENT_NAME = "Noel";
 const LETTER = [
@@ -38,7 +38,7 @@ if (!reply) throw new Error("Empty reply from model, finish_reason=" + data.choi
 
 mkdirSync("data", { recursive: true });
 const ts = new Date().toISOString();
-appendFileSync("data/log.jsonl", JSON.stringify({ ts: ts, role: "user", content: LETTER }) + "\n");
+writeFileSync("data/log.jsonl", JSON.stringify({ ts: ts, role: "user", content: LETTER }) + "\n");
 appendFileSync("data/log.jsonl", JSON.stringify({ ts: ts, role: "assistant", content: reply }) + "\n");
 
 console.log("Letter sent to " + AGENT_NAME + ":\n" + LETTER);
