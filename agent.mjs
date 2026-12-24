@@ -26,13 +26,15 @@ const res = await fetch("https://router-api.0g.ai/v1/chat/completions", {
     "Content-Type": "application/json",
     "X-0G-Source-Id": "advent-of-0g"
   },
-  body: JSON.stringify({ model: "0gm-2.0", messages: messages, max_tokens: 350, temperature: 0.7 })
+  body: JSON.stringify({ model: "0gm-2.0", messages: messages, max_tokens: 2000, temperature: 0.7 })
 });
 
 const text = await res.text();
 if (!res.ok) throw new Error("0G Router HTTP " + res.status + ": " + text);
 const data = JSON.parse(text);
-const reply = data.choices[0].message.content;
+const msg = data.choices[0].message;
+const reply = msg.content || msg.reasoning_content || "";
+if (!reply) throw new Error("Empty reply from model, finish_reason=" + data.choices[0].finish_reason);
 
 mkdirSync("data", { recursive: true });
 const ts = new Date().toISOString();
@@ -41,4 +43,5 @@ appendFileSync("data/log.jsonl", JSON.stringify({ ts: ts, role: "assistant", con
 
 console.log("Letter sent to " + AGENT_NAME + ":\n" + LETTER);
 console.log("\nReply from " + AGENT_NAME + ":\n" + reply);
-console.log("\nUsage: " + JSON.stringify(data.usage || null));
+console.log("\nFinish reason: " + data.choices[0].finish_reason);
+console.log("Usage: " + JSON.stringify(data.usage || null));
