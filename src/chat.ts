@@ -64,13 +64,13 @@ async function say(text: string): Promise<string> {
       Authorization: "Bearer " + apiKey,
       "X-0G-Source-Id": "advent-of-0g",
     },
-    body: JSON.stringify({ model: MODEL, messages, max_tokens: 300 }),
+    body: JSON.stringify({ model: MODEL, messages, max_tokens: 2000 }),
   });
   if (!res.ok) {
     throw new Error("0GM-2.0 call failed: " + res.status + " " + (await res.text()));
   }
   const data: any = await res.json();
-  const reply: string = data.choices?.[0]?.message?.content ?? "";
+  const reply: string = data.choices?.[0]?.message?.content || data.choices?.[0]?.message?.reasoning_content || "";
   messages.push({ role: "assistant", content: reply });
   await logTurn("assistant", reply);
   console.log(AGENT_NAME + ": " + reply);
