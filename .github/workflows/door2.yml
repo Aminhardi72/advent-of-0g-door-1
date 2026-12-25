@@ -1,0 +1,27 @@
+name: Door II - Noel Toy Factory chat
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  chat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Have a 6-message conversation with Noel on 0GM-2.0
+        env:
+          ZG_API_KEY: ${{ secrets.ZG_API_KEY }}
+        run: node src/chat.ts
+      - name: Commit the grown log and wish list
+        run: |
+          git config user.name "Aminhardi72"
+          git config user.email "aminhardi54@gmail.com"
+          git add data/log.jsonl data/wish-list.json
+          git diff --cached --quiet || git commit -m "Door II: Noel conversation log and Toybench wish list"
+          git push
